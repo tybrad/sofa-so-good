@@ -84,7 +84,7 @@ export class Show {
   }
   // who sits and who watches: the longest-waiting crumbs get first dibs on a seat, then it is first come, first served
   seat(G) {
-    this.cap = G.max; const L = this.people.filter(p => p.on), q = L.filter(p => !p.wantAud).sort((a, b) => b.waits - a.waits).slice(0, G.max); this.players = this.people.filter(p => q.includes(p)); this.crowd = this.people.filter(p => !q.includes(p)); this.crowd.forEach(p => p.aud = true);
+    this.cap = G.max; const L = this.people.filter(p => p.on), q = L.filter(p => !p.wantAud).sort((a, b) => (b.sat || 0) - (a.sat || 0) || b.waits - a.waits).slice(0, G.max); this.players = this.people.filter(p => q.includes(p)); this.crowd = this.people.filter(p => !q.includes(p)); this.crowd.forEach(p => { p.aud = true; p.sat = 0; }); this.players.forEach(p => p.sat = 1);
     const used = new Set(); for (const p of this.players) { p.aud = false; if (used.has(p.look)) p.look = [...Array(LOOKS).keys()].find(i => !used.has(i) && !this.players.some(x => x.look === i)) ?? p.look; used.add(p.look); }
   }
   pack(p) { return { t:'scr', theme:this.themeCls, me:{ name:p.name, look:p.look, vip:p === this.vip, aud:p.aud ? { c:p.crumb, n:p.score } : 0 }, s:p.screen || { k:'msg', h:'Eyes on the TV', wait:1 } }; }
@@ -156,6 +156,7 @@ export class Show {
   refreshJoin() { for (const [pid] of this.net.links) if (!this.player(pid)) this.net.send(pid, { t:'scr', theme:this.themeCls, s:this.joinScreen() }); }
   // Step two: everyone hops on for that game. Full couch? The rest become the audience.
   async lobby(G) {
+    this.people.forEach(p => p.sat = 0);
     this.audio.startMusic('lobby'); this.place('big', 0); g.from(this.cbox, { y:1200, duration:.9, ease:'back.out(1.1)' }); this.sfx('whoosh');
     const lg = this.el(`<div class="lobbylogo"><div class="big" style="position:static;font-family:'${G.font}';font-size:${G.lsize || 128}px">${G.title}</div><b class="sub">${G.min === 1 ? 'Up to ' + G.max : G.min + ' to ' + G.max} players. Everyone else can join the audience.</b></div>`); g.from(lg, { y:-500, duration:.9, ease:'back.out(1.4)', delay:.3 });
     const jb = this.el('<div class="join"><div class="qr"></div><p class="hint">Opening a room...</p><div class="code"></div><p class="go"></p></div>'); g.from(jb, { x:700, duration:.7, ease:'back.out(1.2)', delay:.5 }); this.roomInto(jb);

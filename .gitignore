@@ -1,0 +1,7 @@
+node_modules/
+tools/takes/
+tools/lines.json
+tools/cb/
+tools/wh/
+tools/acc*/
+__pycache__/
