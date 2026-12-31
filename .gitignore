@@ -6,3 +6,7 @@ tools/cb/
 tools/wh/
 tools/acc*/
 __pycache__/
+dist/
+.wrangler/
+.deploy.json
+.DS_Store

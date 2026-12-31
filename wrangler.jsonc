@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sofa-so-good",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  // The web address is not kept here, because this repo is public. See tools/deploy.mjs.
+  "workers_dev": false,
+  "preview_urls": false,
+  "build": { "command": "node tools/build.mjs", "watch_dir": ["js", "worker"] },
+  "assets": { "directory": "dist", "binding": "ASSETS", "run_worker_first": ["/ws/*"] },
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  "observability": { "enabled": true }
+}

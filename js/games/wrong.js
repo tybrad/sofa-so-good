@@ -15,7 +15,7 @@ export const wrong = {
 async function question(S, q, m, lab) {
   await S.clear(); const lie = !q.a.length; const pl = S.plate(q.q, lab); S.audio.setMusic(.5); S.say(q.id, { bubble:false }).catch(() => {}); await S.sleep(900);
   const got = await S.collect({ time:50, big:true, music:'think', waitMsg:'Gloriously wrong', screen:() => ({ k:'text', h:q.q, sub:lie ? 'Finish the sentence. Make it terrible.' : 'Give the worst answer. If you\'re right, you lose points.', ph:lie ? 'Fill in the blank' : 'Something very wrong', max:60, btn:'That\'s wrong' }),
-    crowd:{ sent:'It\'s in the crumb pile', screen:() => ({ k:'text', h:q.q, sub:'One audience answer sneaks in with the players. Be terrible.', ph:'Something very wrong', max:60, btn:'Sneak it in' }) } });
+    crowd:{ label:'Audience answers', sent:'It\'s in the crumb pile', screen:() => ({ k:'text', h:q.q, sub:'One audience answer sneaks in with the players. Be terrible.', ph:'Something very wrong', max:60, btn:'Sneak it in' }) } });
   S.audio.setMusic(1); S.audio.stopMusic(); S.sfx('bell'); const tidy = m => [...m].filter(([, v]) => typeof v === 'string' && v.trim()).map(([id, v]) => ({ p:S.player(id), text:v.trim().slice(0, 60) })).filter(a => a.p); const A = shuffle([...tidy(got), ...shuffle(tidy(got.crowd)).slice(0, 1)]);
   if (!A.length) { S.sfx('trombone'); await S.say('nobody'); if (q.fact) await truth(S, q, pl); return; }
   await S.say('timeup'); S.audio.startMusic('wrong'); S.audio.setMusic(.6); A.forEach(a => a.right = !lie && isRight(a.text, q)); await S.say('w_reveal');

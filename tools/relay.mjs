@@ -1,0 +1,22 @@
+// Checks the room service on its own, with bare sockets. Needs `npm run dev` in another window.
+import { WebSocket } from 'undici'; const BASE = process.env.BASE || 'http://localhost:8100', W = BASE.replace(/^http/, 'ws'); let bad = 0;
+const ok = (n, v) => { if (!v) bad++; console.log(v ? 'PASS' : 'FAIL', n); }, wait = ms => new Promise(r => setTimeout(r, ms));
+const code = () => Array.from({ length:4 }, () => 'BCDFGHJKLMNPQRSTVWXZ'[Math.random() * 20 | 0]).join(''), K = 'k'.repeat(32);
+const open = (c, o, origin = BASE) => new Promise(r => { const s = new WebSocket(`${W}/ws/${c}?${new URLSearchParams(o)}`, { headers:{ Origin:origin } }); s.got = []; s.onmessage = e => s.got.push(e.data === 'pong' ? 'pong' : JSON.parse(e.data)); s.onclose = e => { s.code = e.code; r(s); }; s.onerror = () => r(s); s.onopen = () => setTimeout(() => r(s), 250); });
+const c = code(), pid = 'phone00001';
+ok('no TV, no room', (await open(c, { role:'phone', pid })).code === 4404);
+const tv = await open(c, { role:'tv', key:K }); ok('TV opens a room', tv.got[0]?.t === 'open');
+ok('another TV cannot take the code', (await open(c, { role:'tv', key:'x'.repeat(32) })).code === 4409);
+ok('another website cannot connect', (await open(c, { role:'phone', pid }, 'https://example.com')).readyState !== 1);
+const a = await open(c, { role:'phone', pid }), b = await open(c, { role:'phone', pid:'phone00002' }); ok('phone hears the TV is on', a.got[0]?.on === 1);
+a.send('{"t":"hi"}'); await wait(150); ok('phone to TV', tv.got.some(m => m.from === pid && m.m.t === 'hi'));
+tv.send(JSON.stringify({ to:pid, m:{ secret:1 } })); await wait(150); ok('TV to one phone only', a.got.some(m => m.m?.secret) && !b.got.some(m => m.m?.secret));
+const big = 'A'.repeat(700000); a.send(JSON.stringify({ t:'in', v:{ b64:big } })); await wait(500); ok('a long recording gets through', tv.got.some(m => m.m?.v?.b64?.length === big.length));
+a.send(JSON.stringify({ to:'phone00002', m:{ fake:1 } })); await wait(150); ok('a phone cannot pose as the TV', !b.got.some(m => m.m?.fake));
+a.send('ping'); await wait(150); ok('ping', a.got.includes('pong'));
+const n = tv.got.length; for (let i = 0; i < 200; i++) b.send('{"t":"react"}'); await wait(400); ok('a flood is cut off', tv.got.length - n <= 60);
+const a2 = await open(c, { role:'phone', pid }); await wait(100); ok('same phone again replaces the old tab', a.code === 4000 && a2.readyState === 1 && !tv.got.some(m => m.t === 'drop' && m.pid === pid));
+b.close(); await wait(300); ok('TV hears a phone leave', tv.got.some(m => m.t === 'drop' && m.pid === 'phone00002'));
+tv.close(); await wait(300); ok('phones hear the TV leave', a2.got.at(-1)?.on === 0); const t2 = await open(c, { role:'tv', key:K }); ok('TV comes back to the same phones', t2.got[0]?.here?.includes(pid) && a2.got.at(-1)?.on === 1);
+t2.send('{"t":"bye"}'); await wait(400); ok('closing the room sends phones away and frees the code', a2.got.at(-1)?.code === 4404 && (await open(c, { role:'tv', key:'y'.repeat(32) })).got[0]?.t === 'open');
+process.exit(bad ? 1 : 0);

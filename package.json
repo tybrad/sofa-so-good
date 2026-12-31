@@ -1,0 +1,16 @@
+{
+  "name": "sofa-so-good",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8100",
+    "deploy": "node tools/deploy.mjs",
+    "test": "node tools/test.mjs"
+  },
+  "devDependencies": {
+    "peer": "^1.0.2",
+    "playwright-core": "^1.66.1",
+    "undici": "^8.14.1",
+    "wrangler": "^4.177.0"
+  }
+}
