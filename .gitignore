@@ -1,5 +1,6 @@
 node_modules/
-tools/takes/
+tools/takes/*.wav
+tools/takes/log.json
 tools/lines.json
 tools/cb/
 tools/wh/

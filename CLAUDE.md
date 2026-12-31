@@ -30,10 +30,10 @@ node broker.mjs &                          # local stand-in for the PeerJS broke
 (cd .. && python3 -m http.server 8100) &
 node play.mjs 0 5 6 /tmp/shots             # game 0-3, people, speed, screenshot folder
 ```
-`play.mjs` plays a whole game with that many simulated phones and prints any errors. It needs Google Chrome at `/usr/bin/google-chrome`. Look at the screenshots: big groups (10 or more) are where layouts break.
+`node edge.mjs` checks reloads, dropouts and seat swaps. `play.mjs` plays a whole game with that many simulated phones and prints any errors. It needs Google Chrome at `/usr/bin/google-chrome`. Look at the screenshots: big groups (10 or more) are where layouts break.
 
 ## Change or add a spoken line
 1. Edit `js/content.js`. A line with no recording shows as a silent speech bubble, so nothing breaks.
 2. `node lines.mjs` writes `lines.json`.
 3. `python voice.py takes lines.json 2` records the lines with Chatterbox, copying `chester_ref.wav`, and re-records any that come out wrong or lose the British accent. It expects local copies of Chatterbox (`cb/`), whisper-base.en (`wh/`) and the accent checker (`acc/`). Allow about 25 seconds a line without a graphics card.
-4. `python pack.py takes` rebuilds `voice/`. The takes are not in the repo, so a rebuild needs every line of that game recorded again.
+4. `python pack.py takes` rebuilds `voice/`. Every current line is kept in `tools/takes/` as mp3, and a new `.wav` with the same name wins. For a small change, put only the new lines in `lines.json` for step 3, then run `node lines.mjs` again before packing.

@@ -9,8 +9,8 @@ m=ChatterboxTTS.from_local('cb','cpu');m.prepare_conditionals('chester_ref.wav',
 
 P=WhisperProcessor.from_pretrained('wh');W=WhisperForConditionalGeneration.from_pretrained('wh');A=EncoderClassifier.from_hparams(source='acc',savedir='acc_s')
 lab=[A.hparams.label_encoder.decode_torch(torch.tensor([i]))[0] for i in range(16)];NA=[i for i,l in enumerate(lab) if l in('us','canada')]
-spoken=lambda t:t.replace('______','... blank').replace('Play-Doh','Play Dough').replace('MOO','moo').replace('"','')
-norm=lambda s:''.join(re.sub(r'[^a-z0-9 ]','',s.lower().replace('defence','defense').replace('favour','favor').replace('apologise','apologize').replace('honour','honor').replace('______','blank')).split())
+spoken=lambda t:t.replace('______','... blank').replace('Play-Doh','Play Dough').replace('MOO','moo').replace('Baa Baa','Bah, bah,').replace('Frankensong!','Franken-song!').replace('Asked and answered!','Asked, and answered!').replace('"','')
+norm=lambda s:''.join(re.sub(r'[^a-z0-9 ]','',s.lower().replace('defence','defense').replace('baabaa','bahbah').replace('favour','favor').replace('apologise','apologize').replace('honour','honor').replace('______','blank')).split())
 R=json.load(open(O+'/log.json')) if os.path.exists(O+'/log.json') else {}
 t0=time.time();aud=0
 for rnd in range(K):
